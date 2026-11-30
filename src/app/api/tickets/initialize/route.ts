@@ -54,7 +54,7 @@ export async function POST(request: Request) {
       .replace(/\bGG-[A-Z0-9-]{8,}\b/gi, '[reference]')
       .slice(0, 200)
     console.error('Ticket order initialization failed.', { reason: safeMessage || 'Unknown error' })
-    const unavailable = message.includes('not configured')
+    const unavailable = message.includes('not configured') || message.includes('closed')
     return NextResponse.json(
       { error: unavailable ? message : 'Could not start ticket checkout. Please try again.' },
       { status: unavailable ? 503 : 500 },

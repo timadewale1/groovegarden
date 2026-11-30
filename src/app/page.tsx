@@ -1191,6 +1191,7 @@ function VideoSection() {
 ════════════════════════════════════════════════════════════ */
 type TicketCheckoutSettings = {
   enabled: boolean
+  salesStatus: 'open' | 'closed'
   eventName: string
   eventDate: string
   eventTime: string
@@ -1273,6 +1274,7 @@ function TicketPurchase() {
           !result ||
           typeof result !== 'object' ||
           typeof (result as TicketCheckoutSettings).enabled !== 'boolean' ||
+          !['open', 'closed'].includes((result as TicketCheckoutSettings).salesStatus) ||
           typeof (result as TicketCheckoutSettings).eventName !== 'string' ||
           typeof (result as TicketCheckoutSettings).eventDate !== 'string' ||
           typeof (result as TicketCheckoutSettings).eventTime !== 'string' ||
@@ -1761,7 +1763,9 @@ function TicketPurchase() {
                   <span className="ticket-sales-unavailable-icon">✦</span>
                   <strong>{settings?.eventName ?? 'Next Groove Garden event'}</strong>
                   <p>{settings?.eventDate ? formatTicketEventDate(settings.eventDate) : 'To be announced'}{settings?.eventTime ? ` · ${settings.eventTime}` : ''}</p>
-                  <p>Ticket sales will open as soon as event details are confirmed.</p>
+                  <p>{settings?.salesStatus === 'closed'
+                    ? 'Ticket sales are currently closed.'
+                    : 'Ticket sales will open as soon as event details are confirmed.'}</p>
                   {error && <p role="alert" className="ticket-dialog-error">{error}</p>}
                 </div>
               )}

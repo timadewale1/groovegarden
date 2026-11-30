@@ -12,6 +12,7 @@ export const MAX_TICKETS = 5
 
 export type TicketSettings = {
   enabled: boolean
+  salesStatus: 'open' | 'closed'
   eventName: string
   eventDate: string
   eventTime: string
@@ -139,11 +140,16 @@ function getPaystackKeyMode() {
   return publicMode && publicMode === secretMode ? publicMode : null
 }
 
+function areTicketSalesOpen() {
+  return process.env.TICKET_SALES_STATUS?.trim().toLowerCase() === 'open'
+}
+
 function hasRequiredSettings() {
   const eventName = process.env.TICKET_EVENT_NAME?.trim()
   const eventDate = process.env.TICKET_EVENT_DATE?.trim()
 
   return Boolean(
+    areTicketSalesOpen() &&
     getPaystackKeyMode() &&
     process.env.SUPABASE_URL &&
     process.env.SUPABASE_SERVICE_ROLE_KEY &&
@@ -177,10 +183,12 @@ function hasRequiredCabanaSettings() {
 export function getPublicTicketSettings(): TicketSettings {
   const eventName = process.env.TICKET_EVENT_NAME?.trim()
   const eventDate = process.env.TICKET_EVENT_DATE?.trim()
+  const salesStatus = areTicketSalesOpen() ? 'open' : 'closed'
   const enabled = hasRequiredSettings()
 
   return {
     enabled,
+    salesStatus,
     eventName: eventName && !/placeholder|tba|to be announced/i.test(eventName)
       ? eventName
       : 'Next Groove Garden event',
@@ -192,6 +200,9 @@ export function getPublicTicketSettings(): TicketSettings {
 }
 
 export function requireTicketSettings() {
+  if (!areTicketSalesOpen()) {
+    throw new Error('Ticket sales are currently closed.')
+  }
   if (!getPaystackKeyMode()) {
     throw new Error('Paystack public and secret keys must both use the same test or live mode.')
   }
