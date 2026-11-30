@@ -87,10 +87,14 @@ export type TicketPaymentVerification =
 
 const TICKET_REQUEST_TIMEOUT_MS = 8_000
 
-function isValidFutureDate(date: string) {
+function isValidCalendarDate(date: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false
   const parsed = new Date(`${date}T00:00:00Z`)
-  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) return false
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date
+}
+
+function isValidFutureDate(date: string) {
+  if (!isValidCalendarDate(date)) return false
 
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Africa/Lagos',
@@ -192,7 +196,7 @@ export function getPublicTicketSettings(): TicketSettings {
     eventName: eventName && !/placeholder|tba|to be announced/i.test(eventName)
       ? eventName
       : 'Next Groove Garden event',
-    eventDate: eventDate && isValidFutureDate(eventDate) ? eventDate : 'To be announced',
+    eventDate: eventDate && isValidCalendarDate(eventDate) ? eventDate : 'To be announced',
     eventTime: process.env.TICKET_EVENT_TIME?.trim() || '9 PM till Sunrise',
     ticketPriceNaira: enabled ? getTicketPrice() : null,
     maxTickets: MAX_TICKETS,

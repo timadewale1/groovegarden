@@ -1511,6 +1511,7 @@ body {
 }
 .ticket-sales-unavailable > strong { display: block; color: var(--cream); font: 600 0.9rem var(--f-sans); }
 .ticket-sales-unavailable > p { margin-top: 0.55rem; color: var(--cream-40); font: 0.7rem/1.6 var(--f-mono); }
+.ticket-sales-unavailable > p > strong { color: var(--cream); font-weight: 700; }
 .event-details-list {
   display: flex;
   flex-direction: column;

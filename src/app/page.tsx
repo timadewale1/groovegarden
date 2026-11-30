@@ -1764,7 +1764,7 @@ function TicketPurchase() {
                   <strong>{settings?.eventName ?? 'Next Groove Garden event'}</strong>
                   <p>{settings?.eventDate ? formatTicketEventDate(settings.eventDate) : 'To be announced'}{settings?.eventTime ? ` · ${settings.eventTime}` : ''}</p>
                   <p>{settings?.salesStatus === 'closed'
-                    ? 'Ticket sales are currently closed.'
+                    ? <strong>Online ticket sales have closed. Please purchase tickets at the gate.</strong>
                     : 'Ticket sales will open as soon as event details are confirmed.'}</p>
                   {error && <p role="alert" className="ticket-dialog-error">{error}</p>}
                 </div>
