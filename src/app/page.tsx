@@ -266,16 +266,16 @@ const EDITIONS: Edition[] = [
     flyerKeyword: 'halloween monday',
   },
   {
-    key: 'groove-garden-carnival-2026',
-    title: 'Groove Garden Carnival 2026',
-    dateKey: '2026-11-30',
-    dateLabel: 'Monday, November 30, 2026',
+    key: 'jingle-and-mingle',
+    title: 'Jingle & Mingle',
+    dateKey: '2026-12-07',
+    dateLabel: 'Monday, December 7, 2026',
     time: '9 PM till Sunrise',
     venue: 'Champions Cottage, FUOYE Phase 1 Road, Oye-Ekiti',
-    ticket: '₦3,000 online · ₦5,000 at the gate',
+    ticket: 'Walk in only',
     cabana: 'Strictly by Reservation',
-    lineUp: 'God Over (GOE) & Azzi on the Beat',
-    flyerKeyword: 'groove garden carnival 2026',
+    lineUp: 'Avatar, Sammie Kiss, DJ Virtual, DJ Kaysmart',
+    flyerKeyword: 'jingle & mingle',
   },
 ]
 
@@ -311,80 +311,6 @@ function findFlyerByKeyword(files: string[], keyword: string) {
 
 function isWhistleFiestaWindow(dateKey: string = getLagosDateKey()) {
   return dateKey >= '2026-10-12' && dateKey <= '2026-10-19'
-}
-
-function playWhistleLoop(durationMs = 5000) {
-  if (typeof window === 'undefined') return () => {}
-
-  const AudioCtor = window.AudioContext || (window as typeof window & {
-    webkitAudioContext?: typeof AudioContext
-  }).webkitAudioContext
-
-  if (!AudioCtor) return () => {}
-
-  const ctx = new AudioCtor()
-  const master = ctx.createGain()
-  master.gain.value = 0.12
-  master.connect(ctx.destination)
-
-  if (ctx.state === 'suspended') {
-    void ctx.resume().catch(() => undefined)
-  }
-
-  const chirps = [
-    [0.05, 1750, 0.16],
-    [0.28, 1540, 0.14],
-    [0.52, 2050, 0.18],
-    [0.82, 1680, 0.16],
-    [1.08, 2240, 0.18],
-    [1.42, 1820, 0.2],
-    [1.82, 2400, 0.22],
-    [2.24, 1760, 0.18],
-    [2.62, 2100, 0.22],
-    [3.08, 1880, 0.18],
-    [3.55, 2280, 0.2],
-    [4.1, 1700, 0.18],
-    [4.5, 2000, 0.18],
-  ] as const
-
-  chirps.forEach(([start, pitch, dur]) => {
-    const osc = ctx.createOscillator()
-    const gain = ctx.createGain()
-    const peak = ctx.currentTime + start
-
-    osc.type = 'sine'
-    osc.frequency.setValueAtTime(pitch, peak)
-    osc.frequency.exponentialRampToValueAtTime(pitch * 1.4, peak + dur)
-
-    gain.gain.setValueAtTime(0.0001, peak)
-    gain.gain.exponentialRampToValueAtTime(0.18, peak + 0.02)
-    gain.gain.exponentialRampToValueAtTime(0.0001, peak + dur)
-
-    osc.connect(gain)
-    gain.connect(master)
-    osc.start(peak)
-    osc.stop(peak + dur)
-  })
-
-  const timeout = window.setTimeout(() => {
-    void ctx.close()
-  }, durationMs + 100)
-
-  const resumeOnGesture = () => {
-    void ctx.resume().catch(() => undefined)
-  }
-
-  window.addEventListener('pointerdown', resumeOnGesture, { once: true })
-  window.addEventListener('touchstart', resumeOnGesture, { once: true })
-  window.addEventListener('keydown', resumeOnGesture, { once: true })
-
-  return () => {
-    window.clearTimeout(timeout)
-    window.removeEventListener('pointerdown', resumeOnGesture)
-    window.removeEventListener('touchstart', resumeOnGesture)
-    window.removeEventListener('keydown', resumeOnGesture)
-    void ctx.close()
-  }
 }
 
 function getActiveEdition(files: string[]) {
@@ -490,33 +416,6 @@ function Hero() {
   // Fade only after stats row is fully visible (e.g., after 0.8 scroll progress)
   const fade = useTransform(scrollYProgress, [0, 0.8], [1, 0])
   const isEasterSeason = getLagosDateKey() <= '2026-04-13'
-
-  useEffect(() => {
-    const stop = playWhistleLoop()
-
-    const resumeAudio = () => {
-      const AudioCtor = window.AudioContext || (window as typeof window & {
-        webkitAudioContext?: typeof AudioContext
-      }).webkitAudioContext
-
-      if (!AudioCtor) return
-
-      const ctx = new AudioCtor()
-      void ctx.resume().catch(() => undefined)
-      void ctx.close()
-    }
-
-    window.addEventListener('pointerdown', resumeAudio, { once: true })
-    window.addEventListener('touchstart', resumeAudio, { once: true })
-    window.addEventListener('keydown', resumeAudio, { once: true })
-
-    return () => {
-      stop()
-      window.removeEventListener('pointerdown', resumeAudio)
-      window.removeEventListener('touchstart', resumeAudio)
-      window.removeEventListener('keydown', resumeAudio)
-    }
-  }, [])
 
   return (
     <section ref={ref} className="relative min-h-[100svh] flex items-end overflow-hidden bg-lines"
@@ -2205,14 +2104,12 @@ function UpcomingEvent({
   isEasterSeason: boolean
 }) {
   const isWhistleFiesta = edition.key === 'whistle-fiesta' && isWhistleFiestaWindow()
-  const isCarnival = edition.key === 'groove-garden-carnival-2026'
-  const ticketLabel = isCarnival
-    ? '₦3,000 online until Monday 2 PM · ₦5,000 after'
-    : edition.ticket
+  const isTicketSaleEvent = edition.key === 'groove-garden-carnival-2026'
+  const ticketLabel = edition.ticket
 
   return (
-    <section id="upcoming-event" className={`sec upcoming-event-section${isCarnival ? ' carnival-edition' : ''}`} style={{
-      background: isCarnival
+    <section id="upcoming-event" className={`sec upcoming-event-section${isTicketSaleEvent ? ' carnival-edition' : ''}`} style={{
+      background: isTicketSaleEvent
         ? 'linear-gradient(145deg, #17101e 0%, #0a0f0d 54%, #201125 100%)'
         : 'linear-gradient(160deg, #130e08 0%, #0a0f0d 40%, #0d2b18 100%)',
       borderTop:'1px solid rgba(240,235,224,0.05)',
@@ -2333,7 +2230,7 @@ function UpcomingEvent({
       <div className="wrap">
         <div className="text-center mb-20">
           <div className="eyebrow justify-center" style={{ justifyContent:'center' }}>
-            <PiTreePalm size={11}/> {isCarnival ? 'Carnival Night · November 30' : 'Next Edition'} <PiTreePalm size={11}/>
+            <PiTreePalm size={11}/> {isTicketSaleEvent ? 'Carnival Night · November 30' : 'Next Edition'} <PiTreePalm size={11}/>
           </div>
         </div>
 
@@ -2367,7 +2264,7 @@ function UpcomingEvent({
 
             <div className="absolute -top-4 -right-4 px-5 py-2"
               style={{ background:'var(--g-fire)', fontFamily:'var(--f-sans)', fontWeight:700, fontSize:'0.58rem', letterSpacing:'0.2em', color:'var(--bg-base)', boxShadow:'0 8px 32px rgba(var(--fire-rgb),0.4)' }}>
-              {isCarnival ? 'CARNIVAL 2026' : 'NEXT EDITION'}
+              {isTicketSaleEvent ? 'CARNIVAL 2026' : 'NEXT EDITION'}
             </div>
           </motion.div>
 
@@ -2386,8 +2283,6 @@ function UpcomingEvent({
               </h2>
             )}
             <span className="div-fire" style={{ marginBottom:'3rem' }}/>
-
-            {isCarnival && <PriceCountdown dateKey={edition.dateKey}/>}
 
             <div className="event-details-list">
               {[
@@ -2420,7 +2315,7 @@ function UpcomingEvent({
             </div>
 
             <div className="event-action-buttons">
-              <TicketPurchase/>
+              {isTicketSaleEvent && <TicketPurchase/>}
               <CabanaReservation/>
               <Link href="/gallery" className="btn btn-outline">
                 View The Vibe
@@ -2436,65 +2331,6 @@ function UpcomingEvent({
         </div>
       </div>
     </section>
-  )
-}
-
-function PriceCountdown({ dateKey }: { dateKey: string }) {
-  const [remaining, setRemaining] = useState<number | null>(null)
-  const cutoff = new Date(`${dateKey}T14:00:00+01:00`).getTime()
-
-  useEffect(() => {
-    const update = () => setRemaining(Math.max(0, cutoff - Date.now()))
-    update()
-    const timer = window.setInterval(update, 1000)
-    return () => window.clearInterval(timer)
-  }, [cutoff])
-
-  const totalSeconds = remaining === null ? null : Math.floor(remaining / 1000)
-  const days = totalSeconds === null ? '--' : String(Math.floor(totalSeconds / 86_400)).padStart(2, '0')
-  const hours = totalSeconds === null ? '--' : String(Math.floor((totalSeconds % 86_400) / 3_600)).padStart(2, '0')
-  const minutes = totalSeconds === null ? '--' : String(Math.floor((totalSeconds % 3_600) / 60)).padStart(2, '0')
-  const seconds = totalSeconds === null ? '--' : String(totalSeconds % 60).padStart(2, '0')
-  const isLive = totalSeconds === null || totalSeconds > 0
-
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      style={{
-        marginBottom: '2rem',
-        padding: '1.25rem 1.35rem',
-        border: '1px solid rgba(255,111,55,0.7)',
-        background: 'linear-gradient(135deg, rgba(255,111,55,0.2), rgba(20,14,9,0.8))',
-        boxShadow: '0 16px 40px rgba(255,82,34,0.18), inset 0 0 24px rgba(255,255,255,0.03)',
-      }}
-    >
-      <p style={{ fontFamily:'var(--f-mono)', fontSize:'0.6rem', letterSpacing:'0.2em', color:'var(--fire-bright)', marginBottom:'0.5rem' }}>
-        LIMITED DISCOUNT TICKETS AVAILABLE
-      </p>
-      {isLive ? (
-        <>
-          <strong style={{ display:'block', fontFamily:'var(--f-display)', fontSize:'clamp(1.35rem, 3vw, 2rem)', color:'var(--cream)', lineHeight:1.05 }}>
-            ₦3,000 price ends in
-          </strong>
-          <div style={{ display:'flex', alignItems:'baseline', gap:'0.55rem', marginTop:'0.8rem', fontFamily:'var(--f-mono)', color:'var(--cream)' }}>
-            {[['DAYS', days], ['HRS', hours], ['MIN', minutes], ['SEC', seconds]].map(([label, value]) => (
-              <span key={label} style={{ display:'inline-flex', flexDirection:'column', gap:'0.18rem' }}>
-                <strong style={{ fontSize:'clamp(1.25rem, 3vw, 2rem)', letterSpacing:'0.04em' }}>{value}</strong>
-                <small style={{ fontSize:'0.48rem', letterSpacing:'0.14em', color:'rgba(240,235,224,0.58)' }}>{label}</small>
-              </span>
-            ))}
-          </div>
-          <p style={{ marginTop:'0.8rem', fontFamily:'var(--f-mono)', fontSize:'clamp(0.72rem, 1.5vw, 0.9rem)', fontWeight:700, letterSpacing:'0.04em', color:'var(--cream)' }}>
-            At Monday 2:00 PM, tickets move to <strong style={{ fontSize:'1.3em', color:'var(--fire-bright)', fontWeight:900 }}>₦5,000</strong>.
-          </p>
-        </>
-      ) : (
-        <strong style={{ display:'block', fontFamily:'var(--f-display)', fontSize:'clamp(1.35rem, 3vw, 2rem)', color:'var(--cream)' }}>
-          Discount window closed · tickets are now ₦5,000
-        </strong>
-      )}
-    </div>
   )
 }
 
@@ -2529,8 +2365,8 @@ export default function HomePage() {
             animate={{ opacity:1 }}
             transition={{ duration:0.8, ease:EX }}
           >
-            <UpcomingEvent flyer={activeFlyer} edition={activeEdition} isEasterSeason={isEasterSeason}/>
             <Hero/>
+            <UpcomingEvent flyer={activeFlyer} edition={activeEdition} isEasterSeason={isEasterSeason}/>
             <Marquee/>
             <WhyGrooveGarden/>
             <hr style={{ border:'none', height:'1px', background:'linear-gradient(90deg,transparent,rgba(240,235,224,0.07),transparent)' }}/>
