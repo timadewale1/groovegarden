@@ -266,16 +266,16 @@ const EDITIONS: Edition[] = [
     flyerKeyword: 'halloween monday',
   },
   {
-    key: 'jingle-and-mingle',
-    title: 'Jingle & Mingle',
-    dateKey: '2026-12-07',
-    dateLabel: 'Monday, December 7, 2026',
+    key: 'fuoye-all-star-monday',
+    title: 'FUOYE All Star Monday',
+    dateKey: '2026-12-14',
+    dateLabel: 'Monday, December 14, 2026',
     time: '9 PM till Sunrise',
     venue: 'Champions Cottage, FUOYE Phase 1 Road, Oye-Ekiti',
-    ticket: 'Walk in only',
+    ticket: 'Walk in ₦1,000',
     cabana: 'Strictly by Reservation',
-    lineUp: 'Avatar, Sammie Kiss, DJ Virtual, DJ Kaysmart',
-    flyerKeyword: 'jingle & mingle',
+    lineUp: 'DJ Virtual, DJ Soundset, DJ Valliant, Kokus the DJ, DJ Tickle · Avatar, Sammie Kiss, Hypeman Teddy Bee, Hypeman Uniqhe Emmy, Rayotherboss · Paraleky, Prince BTR, Winose, Kalabeez',
+    flyerKeyword: 'fuoye all star monday',
   },
 ]
 
